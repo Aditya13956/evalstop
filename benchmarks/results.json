@@ -1,0 +1,105 @@
+{
+  "equal_systems": {
+    "runs": 2000,
+    "peeking_p_value": 0.295,
+    "evalstop": 0.0145
+  },
+  "swe_bench_verified": {
+    "agents": 135,
+    "pairs": 2000,
+    "future examples": {
+      "decided": 0.8285,
+      "wrong_verdicts": 0,
+      "mean_saved": 0.6745,
+      "by_gap": [
+        {
+          "true_gap": "0% to 2%",
+          "pairs": 121,
+          "decided": 0.116,
+          "median_used": 500,
+          "mean_saved": 0.038,
+          "wrong": 0
+        },
+        {
+          "true_gap": "2% to 5%",
+          "pairs": 177,
+          "decided": 0.164,
+          "median_used": 500,
+          "mean_saved": 0.058,
+          "wrong": 0
+        },
+        {
+          "true_gap": "5% to 10%",
+          "pairs": 263,
+          "decided": 0.677,
+          "median_used": 340,
+          "mean_saved": 0.341,
+          "wrong": 0
+        },
+        {
+          "true_gap": "10% to 20%",
+          "pairs": 518,
+          "decided": 0.994,
+          "median_used": 98.5,
+          "mean_saved": 0.755,
+          "wrong": 0
+        },
+        {
+          "true_gap": "20% to 100%",
+          "pairs": 921,
+          "decided": 1,
+          "median_used": 31,
+          "mean_saved": 0.927,
+          "wrong": 0
+        }
+      ]
+    },
+    "whole dataset": {
+      "decided": 1,
+      "wrong_verdicts": 1,
+      "mean_saved": 0.7556,
+      "by_gap": [
+        {
+          "true_gap": "0% to 2%",
+          "pairs": 138,
+          "decided": 1,
+          "median_used": 377.0,
+          "mean_saved": 0.256,
+          "wrong": 0
+        },
+        {
+          "true_gap": "2% to 5%",
+          "pairs": 187,
+          "decided": 1,
+          "median_used": 381,
+          "mean_saved": 0.287,
+          "wrong": 1
+        },
+        {
+          "true_gap": "5% to 10%",
+          "pairs": 253,
+          "decided": 1,
+          "median_used": 197,
+          "mean_saved": 0.598,
+          "wrong": 0
+        },
+        {
+          "true_gap": "10% to 20%",
+          "pairs": 460,
+          "decided": 1,
+          "median_used": 85.0,
+          "mean_saved": 0.81,
+          "wrong": 0
+        },
+        {
+          "true_gap": "20% to 100%",
+          "pairs": 962,
+          "decided": 1,
+          "median_used": 28.0,
+          "mean_saved": 0.934,
+          "wrong": 0
+        }
+      ]
+    }
+  }
+}

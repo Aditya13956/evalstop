@@ -1,0 +1,24 @@
+name: evalstop
+description: Stop paying for AI evals once the answer is clear, and block regressions.
+inputs:
+  data: { description: "JSONL file, one example per line", required: true }
+  a: { description: "Command that scores the current version", required: true }
+  b: { description: "Command that scores the new version", required: true }
+  goal: { description: "compare, improve or no-regression", default: "no-regression" }
+  margin: { description: "Smallest difference you care about", default: "0.05" }
+  workers: { description: "Examples scored at the same time", default: "4" }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        DATA: ${{ inputs.data }}
+        A: ${{ inputs.a }}
+        B: ${{ inputs.b }}
+        GOAL: ${{ inputs.goal }}
+        MARGIN: ${{ inputs.margin }}
+        WORKERS: ${{ inputs.workers }}
+      run: |
+        set -o pipefail
+        PYTHONPATH="$GITHUB_ACTION_PATH/src" python3 -m evalstop run --data "$DATA" --a "$A" --b "$B" \
+          --goal "$GOAL" --margin "$MARGIN" --workers "$WORKERS" --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
