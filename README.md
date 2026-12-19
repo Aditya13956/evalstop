@@ -83,6 +83,8 @@ evalstop run --data cases.jsonl --a "python old.py" --b "python new.py" --worker
 
 Errors exit with 2.
 
+**`SAME` or `BETTER` can both be right.** If B is truly ahead by less than your margin, it is better *and* within the margin. evalstop reports whichever it proves first, so another `--seed` may say the other. Use `--goal no-regression` to ask "is it safe to ship?", or a smaller margin to look for small gains.
+
 **Have enough examples.** Even two identical versions need 131 examples to be cleared with a 5-point margin, or 64 with a 10-point margin. With fewer, expect `UNDECIDED`, which fails a build unless you pass `--undecided pass`.
 
 ## Results on real agents
@@ -105,6 +107,17 @@ This replays published pass/fail results. It does not rerun the agents, and it c
 If you only need to know what *this exact dataset* would say, add `--whole-dataset`. It skipped 76% of tasks, always reached a verdict, and was wrong in 1 of 2,000 pairs.
 
 Reproduce everything: [`benchmarks/benchmark.py`](benchmarks/benchmark.py), output in [`results.json`](benchmarks/results.json).
+
+## A real example
+
+Is plain BM25 search as good as hybrid search in [this RAG project](https://github.com/Aditya13956/rag-doc-assistant)? We scored whether the right passage was in the top 5 for SQuAD v2 questions.
+
+| | Questions | Time | Answer |
+|---|---|---|---|
+| Run everything | 5,928 | 33 s | BM25 ahead by 1.75 points |
+| evalstop, 5-point margin | 508 | 4 s | `SAME`: no gap over 5 points |
+
+Across 200 shuffles it said `SAME` 157 times and `BETTER` 43 times, for the reason above. Many of these questions share a passage, so they are not fully independent.
 
 ## Can you trust the 95%?
 
