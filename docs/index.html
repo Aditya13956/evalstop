@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
 <title>evalstop</title>
 <meta name="claude:search" content="Free browser tool and home page for evalstop, an open-source Python package that stops AI evaluations early. Try a simulation, or paste the scores of two versions to see which is better. Oxford blue and white with a magenta result chart. A/B test calculator for LLM prompts, models and agents.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Stop paying for AI evals once the answer is clear. Free, open source, runs in your browser.">
 <meta property="og:title" content="evalstop: stop paying for AI evals once the answer is clear">
 <meta property="og:description" content="67% fewer tasks and 0 wrong verdicts in 2,000 comparisons of real AI agents.">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1f4b,#eaf0ff);--soft:light-dark(#4a5878,#aab8dc);--line:light-dark(#cfd7e8,#2a3a66);--blue:light-dark(#0b1f4b,#0d1c44);--hot:light-dark(#e0115f,#ff5c97);--field:light-dark(#fff,#0e1a3d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -62,7 +63,7 @@ svg{display:block;width:100%;height:300px}svg text{fill:var(--soft);font:13px "R
 </style>
 <section class="band" id="try">
   <h2>Check evals you already ran</h2>
-  <p>Paste or open one file per version. Each line needs an <code>id</code> and a <code>score</code> from 0 to 1. Your scores stay in this browser and are never uploaded.</p>
+  <p>Paste or open one file per version. Each line needs an <code>id</code> and a <code>score</code> from 0 to 1. Your scores stay in this browser and are never uploaded: the page is blocked from sending data anywhere.</p>
   <form id="mine">
     <div class="two">
       <label>Current version<textarea id="ta" spellcheck="false"></textarea><input id="fa" type="file" accept=".jsonl,.json,.txt" aria-label="Open the current version's file"></label>
