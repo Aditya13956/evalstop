@@ -87,7 +87,28 @@
     for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
     return out;
   }
+  const WORDS = { pass: 1, passed: 1, true: 1, yes: 1, fail: 0, failed: 0, false: 0, no: 0 };
+  const isList = (text) => !/^[\s\uFEFF]*[{[]/.test(text);
+  // A plain list: one score per line, such as a column copied from a spreadsheet. Rows are matched by position,
+  // so an empty row is an error: skipping it would pair every later score with the wrong example.
+  function parseList(text, name) {
+    const scores = new Map(), lines = text.replace(/^\uFEFF/, "").replace(/\s+$/, "").split(/\r?\n/);
+    if (lines.length > 1 && /^"?(score|scores|result|results|current|new)"?$/i.test(lines[0].trim())) lines[0] = null;
+    lines.forEach((line, i) => {
+      if (line === null) return;
+      const word = line.trim().toLowerCase(), where = `${name}, line ${i + 1}`;
+      if (!word) throw new Error(`${where} is empty. Score a missing answer as 0 so the rows still match.`);
+      const score = Object.hasOwn(WORDS, word) ? WORDS[word] : /^(\d+\.?\d*|\.\d+)$/.test(word) ? Number(word) : NaN;
+      if (Number.isNaN(score)) throw new Error(`${where}: "${word.slice(0, 30)}" is not a score. Use one score per line: pass, fail, or a number from 0 to 1.`);
+      if (score > 1) throw new Error(`${where}: ${word.slice(0, 30)} is above 1. Scores go from 0 to 1, so divide marks out of 100 by 100.`);
+      scores.set(`row ${scores.size + 1}`, score);
+    });
+    if (!scores.size) throw new Error(`${name} is empty`);
+    return scores;
+  }
   function parse(text, name) {
+    if (!text.trim()) throw new Error(`${name} is empty`);
+    if (isList(text)) return parseList(text, name);
     const scores = new Map();
     text.replace(/^\uFEFF/, "").split(/\r?\n/).forEach((line, i) => {
       if (!line.trim()) return;
@@ -103,9 +124,11 @@
   }
   function pair(textA, textB) {
     const a = parse(textA, "Current version"), b = parse(textB, "New version");
+    if (isList(textA) !== isList(textB)) throw new Error("Use the same format for both versions: two plain lists, or two files with ids.");
+    if (isList(textA) && a.size !== b.size) throw new Error(`Current version has ${a.size} scores and new version has ${b.size}. Both need the same examples in the same order.`);
     const odd = [...a.keys()].find((k) => !b.has(k)) ?? [...b.keys()].find((k) => !a.has(k));
     if (odd !== undefined) throw new Error(`Both versions need the same ids. "${odd}" is in only one. Score failures as 0 instead of leaving them out.`);
     return [...a.keys()].sort().map((k) => [a.get(k), b.get(k)]);
   }
-  root.evalstop = { Gate, random, shuffle, pair };
+  root.evalstop = { Gate, random, shuffle, parse, pair };
 })(typeof window === "undefined" ? module.exports : window);

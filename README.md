@@ -26,7 +26,7 @@ Holds for      future examples
 
 No API key. No dependencies. Python 3.11+.
 
-**[Try it in your browser](https://aditya13956.github.io/evalstop/)**. Paste two sets of scores; nothing is uploaded. New to this? Read [Is the new prompt really better?](https://aditya13956.github.io/evalstop/is-the-new-prompt-better.html)
+**[Try it in your browser](https://aditya13956.github.io/evalstop/)**. Paste two lists of pass/fail results or scores, even straight from a spreadsheet; nothing is uploaded. New to this? Read [Is the new prompt really better?](https://aditya13956.github.io/evalstop/is-the-new-prompt-better.html)
 
 ## The problem
 
