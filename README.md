@@ -1,10 +1,14 @@
 # evalstop
 
+[![ci](https://github.com/Aditya13956/evalstop/actions/workflows/ci.yml/badge.svg)](https://github.com/Aditya13956/evalstop/actions/workflows/ci.yml) [![MIT license](https://img.shields.io/badge/license-MIT-e0115f)](LICENSE) [![Try it live](https://img.shields.io/badge/try%20it-live-0b1f4b)](https://aditya13956.github.io/evalstop/)
+
 **Stop paying for AI evals once the answer is clear.**
 
 You changed a prompt, a model or an agent. Is it better? `evalstop` runs the old and new versions side by side and stops as soon as the evidence is strong enough.
 
 On real results from 135 coding agents, it needed **67% fewer tasks** and gave **0 wrong verdicts in 2,000 comparisons**.
+
+[![A simulated run: the range of likely differences narrows until evalstop stops at 126 of 500 examples](docs/preview.png)](https://aditya13956.github.io/evalstop/)
 
 ```bash
 pip install git+https://github.com/Aditya13956/evalstop
@@ -20,7 +24,7 @@ Examples used  73 of 1000 (93% not needed)
 Holds for      future examples
 ```
 
-No API key. No dependencies. Python 3.9+.
+No API key. No dependencies. Python 3.11+.
 
 **[Try it in your browser](https://aditya13956.github.io/evalstop/)**. Paste two sets of scores; nothing is uploaded.
 
@@ -57,7 +61,7 @@ evalstop run --data cases.jsonl --a "python old.py" --b "python new.py" --worker
 **In GitHub Actions**, to block a pull request that makes your AI worse:
 
 ```yaml
-- uses: Aditya13956/evalstop@main
+- uses: Aditya13956/evalstop@v0.1.0
   with:
     data: evals/cases.jsonl
     a: python evals/current.py
@@ -123,5 +127,9 @@ The statistics are not new, and stopping evals early has been studied before. `e
 - [optstop](https://github.com/UKGovernmentBEIS/optstop): Bayesian, precision-based stopping for Inspect
 
 Benchmark data: [SWE-bench/experiments](https://github.com/SWE-bench/experiments) (commit `40f164d`, downloaded, not redistributed).
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Security notes are in [SECURITY.md](SECURITY.md).
 
 Made by [Aditya Lal](https://github.com/Aditya13956) ([LinkedIn](https://linkedin.com/in/aditya-lal-444b57258)). MIT licensed.
