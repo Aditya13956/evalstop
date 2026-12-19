@@ -26,7 +26,7 @@ Holds for      future examples
 
 No API key. No dependencies. Python 3.11+.
 
-**[Try it in your browser](https://aditya13956.github.io/evalstop/)**. Paste two sets of scores; nothing is uploaded.
+**[Try it in your browser](https://aditya13956.github.io/evalstop/)**. Paste two sets of scores; nothing is uploaded. New to this? Read [Is the new prompt really better?](https://aditya13956.github.io/evalstop/is-the-new-prompt-better.html)
 
 ## The problem
 
@@ -117,7 +117,7 @@ Is plain BM25 search as good as hybrid search in [this RAG project](https://gith
 | Run everything | 5,928 | 33 s | BM25 ahead by 1.75 points |
 | evalstop, 5-point margin | 508 | 4 s | `SAME`: no gap over 5 points |
 
-Across 200 shuffles it said `SAME` 157 times and `BETTER` 43 times, for the reason above. Many of these questions share a passage, so they are not fully independent.
+Across 200 shuffles it said `SAME` 157 times and `BETTER` 43 times, for the reason above. Run it yourself with [`examples/rag_search.py`](examples/rag_search.py). Many of these questions share a passage, so they are not fully independent.
 
 ## Can you trust the 95%?
 

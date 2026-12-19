@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Is the new prompt really better?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How to tell whether a new prompt, model or AI agent is really better, how many test examples you need, and when you can stop early.">
+<link rel="canonical" href="https://aditya13956.github.io/evalstop/is-the-new-prompt-better.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Is the new prompt really better?">
+<meta property="og:description" content="Checking results as you go picked a false winner in 29.5% of simulated runs. Here is what to do instead.">
+<meta property="og:image" content="https://aditya13956.github.io/evalstop/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Is the new prompt really better?","datePublished":"2026-12-19","author":{"@type":"Person","name":"Aditya Lal","url":"https://github.com/Aditya13956"}}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1f4b,#eaf0ff);--soft:light-dark(#4a5878,#aab8dc);--line:light-dark(#cfd7e8,#2a3a66);--blue:light-dark(#0b1f4b,#0d1c44);--hot:light-dark(#e0115f,#ff5c97);--field:light-dark(#fff,#0e1a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,52px);text-wrap:balance}h2{font-size:clamp(25px,3vw,34px);margin-bottom:12px}
+p{margin:0 0 14px;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.band>*{max-width:1180px;margin-inline:auto}
+button,.btn{font:600 16px "Red Hat Text",system-ui,sans-serif;min-height:44px;padding:10px 20px;border:0;border-radius:4px;background:#e0115f;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+:focus-visible{outline:3px solid #ff8db5;outline-offset:2px}
+input,select,textarea{font:16px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--soft);border-radius:4px;min-height:44px;padding:8px 10px;width:100%}
+label{display:block;font-weight:600}
+pre,.scroll{overflow-x:auto}pre{background:#0b1f4b;color:#fff;padding:16px;border-radius:4px;margin:0 0 16px;font:15px/1.6 ui-monospace,Consolas,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{background:var(--blue);color:#fff}header p{font-size:19px;margin-top:18px!important}.band>*{max-width:760px}h2{margin-top:38px}h2:first-child{margin-top:0}
+.bar{display:grid;grid-template-columns:190px minmax(0,1fr) 56px;gap:12px;align-items:center;padding:6px 0}.bar i{display:block;height:26px;background:var(--hot)}.bar b{text-align:right}
+table{width:100%;border-collapse:collapse;margin:14px 0}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}li{margin-bottom:8px}main p,li{max-width:68ch}footer{border-top:1px solid var(--line)}
+@media(max-width:560px){.bar{grid-template-columns:110px minmax(0,1fr) 50px}}
+</style>
+</head>
+<body>
+<header class="band"><p style="margin:0 auto 28px!important"><a href="./"><b>evalstop</b></a></p><h1>Is the new prompt really better?</h1><p>You changed a prompt, a model or an agent, and the score went up. Here is how to know whether that is real, and when you can stop testing.</p></header>
+<main class="band">
+<h2>The short answer</h2>
+<p>Run both versions on the same examples. Decide the smallest difference you care about before you start. Then use a test designed for looking at results as they arrive. An ordinary p-value is not.</p>
+
+<h2>Why watching the score fools you</h2>
+<p>Early scores jump around. If you keep checking and stop the moment one version looks ahead, you often stop on a lucky streak.</p>
+<p>We simulated 2,000 comparisons of two versions that were <b>equally good</b>, with 500 examples each. How often did each method name a winner anyway?</p>
+<div class="bar"><span>Checking a p-value after every example</span><i style="width:29.5%"></i><b>29.5%</b></div>
+<div class="bar"><span>evalstop</span><i style="width:1.5%"></i><b>1.5%</b></div>
+
+<h2>How many examples do you need?</h2>
+<p>It depends on the smallest gap that matters to you. These are the fewest examples evalstop needs to clear two versions that behave identically. Real versions differ, so plan for more.</p>
+<table><tr><th>Smallest gap that matters</th><th>Fewest examples</th></tr><tr><td>10 points</td><td>64</td></tr><tr><td>5 points</td><td>131</td></tr><tr><td>2 points</td><td>333</td></tr><tr><td>1 point</td><td>669</td></tr></table>
+<p>If you have 50 examples, you can spot a big change. You cannot show that two versions are the same within 5 points.</p>
+
+<h2>A real example</h2>
+<p>I wanted to know whether plain keyword search (BM25) was as good as hybrid search in my own <a href="https://github.com/Aditya13956/rag-doc-assistant">RAG project</a>.</p>
+<table><tr><th></th><th>Questions</th><th>Time</th><th>Answer</th></tr><tr><td>Run everything</td><td>5,928</td><td>33 s</td><td>BM25 ahead by 1.75 points</td></tr><tr><td>evalstop</td><td>508</td><td>4 s</td><td>No gap over 5 points</td></tr></table>
+<p>For my purpose the simpler search was good enough, and I knew after 9% of the questions. With a slow, paid agent, that difference matters much more than 29 seconds. Many of these questions share a passage, so they are not fully independent.</p>
+
+<h2>Before you trust any result</h2>
+<ul>
+<li><b>Use the same examples for both versions.</b> It removes a lot of noise.</li>
+<li><b>Shuffle them.</b> Sorted data, such as easy questions first, gives wrong early answers.</li>
+<li><b>Score failures as 0.</b> Leaving them out flatters the version that crashes more.</li>
+<li><b>Check your scorer.</b> If an AI judge is biased, more examples only make you more sure of the wrong answer.</li>
+<li><b>Do not rerun until you like the result.</b></li>
+<li><b>Quote the range, not one number.</b> When a run stops early, the observed gap tends to look too big.</li>
+</ul>
+
+<h2>Try it on your scores</h2>
+<p>Paste two sets of scores into the free checker. It runs in your browser and uploads nothing.</p>
+<p><a class="btn" href="./#try">Check your scores</a></p>
+<p>Or use it in Python or CI: <a href="https://github.com/Aditya13956/evalstop">github.com/Aditya13956/evalstop</a>. The code for every number here is in that repository or in the RAG project.</p>
+</main>
+<footer class="band"><p>By <a href="https://github.com/Aditya13956">Aditya Lal</a> (<a href="https://linkedin.com/in/aditya-lal-444b57258">LinkedIn</a>), 19 December 2026. Written with AI assistance.</p></footer>
+</body></html>
