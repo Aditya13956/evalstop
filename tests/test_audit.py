@@ -161,3 +161,22 @@ def test_whole_dataset_option_reaches_the_gate():
 
 def test_failed_command_is_an_error_even_if_it_printed_a_score(good):
     assert run(good, f'"{sys.executable}" -c "print(1); raise SystemExit(5)"') == 2
+
+
+def test_retried_failures_are_reported(tmp_path, capsys):
+    data = save(tmp_path / "d", [{"x": 1}])
+    script = tmp_path / "flaky.py"
+    script.write_text("import pathlib\np = pathlib.Path(__file__).with_name('tried')\n"
+                      "if not p.exists():\n    p.touch()\n    raise SystemExit(1)\nprint(1)\n")
+    run(data, f'"{sys.executable}" "{script}"', "--retries", "1")
+    assert "1 failed attempt was retried" in capsys.readouterr().err
+    run(data, f'"{sys.executable}" "{script}"', "--retries", "1")
+    assert "retried" not in capsys.readouterr().err
+
+
+def test_unexpected_errors_name_their_type(monkeypatch, capsys):
+    def broken(*args, **kwargs):
+        raise KeyError("boom")
+    monkeypatch.setattr("evalstop.cli.compare", broken)
+    assert main(["demo"]) == 2
+    assert "KeyError" in capsys.readouterr().err

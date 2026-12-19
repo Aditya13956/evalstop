@@ -63,7 +63,7 @@ def read_scores(path: str, key: str) -> Dict[str, float]:
     return scores
 
 
-def command_scorer(name: str, command: str, timeout: float, retries: int = 0):
+def command_scorer(name: str, command: str, timeout: float, retries: int, retried: list):
     """Errors name the command as A or B, never its text, which may hold an API key."""
     if not command.strip():
         raise ValueError(f"command {name} is empty")
@@ -98,6 +98,7 @@ def command_scorer(name: str, command: str, timeout: float, retries: int = 0):
             except ValueError:
                 if not left:
                     raise
+                retried.append(name)
         raise AssertionError("unreachable")
 
     return score
@@ -172,6 +173,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     options = dict(margin=args.margin, alpha=args.alpha, goal=args.goal,
                    whole_dataset=args.whole_dataset, seed=args.seed)
+    retried: list = []
     try:
         if args.command == "demo":
             rng = random.Random(7)
@@ -190,7 +192,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             items = read_jsonl(args.data)
             if args.timeout <= 0 or args.retries < 0:
                 raise ValueError("timeout must be above 0 and retries cannot be negative")
-            a, b = (command_scorer(n, c, args.timeout, args.retries) for n, c in (("A", args.a), ("B", args.b)))
+            a, b = (command_scorer(n, c, args.timeout, args.retries, retried) for n, c in (("A", args.a), ("B", args.b)))
             options["workers"] = args.workers
             options["on_update"] = lambda done, total: print(f"\r{done}/{total} examples", end="", file=sys.stderr)
         with warnings.catch_warnings(record=True) as notes:
@@ -198,13 +200,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             result = compare(items, a, b, **options)
         if args.command == "run":
             print(file=sys.stderr)
+        if retried:
+            print(f"evalstop: warning: {len(retried)} failed attempt{'s were' if len(retried) > 1 else ' was'} retried "
+                  f"(A: {retried.count('A')}, B: {retried.count('B')}). If failures are part of how your AI behaves, "
+                  "score them 0 instead.", file=sys.stderr)
         for note in notes:
             print(f"evalstop: warning: {note.message}", file=sys.stderr)
     except KeyboardInterrupt:
         print("\nevalstop: stopped by you, no verdict", file=sys.stderr)
         return EXIT["error"]
     except Exception as err:  # exit code 1 means "B is worse", so a crash must never use it
-        print(f"evalstop: {err or type(err).__name__}", file=sys.stderr)
+        expected = isinstance(err, (ValueError, TypeError, OSError))
+        print(f"evalstop: {err if expected and str(err) else f'{type(err).__name__}: {err}'}", file=sys.stderr)
         return EXIT["error"]
     print(report(result, len(items), args.format))
     if result.verdict == "UNDECIDED":

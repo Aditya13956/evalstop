@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+**Fixed**
+- `--retries` hid how often a command failed. The number of retried failures is now reported for A and B.
+- An unexpected error could print a message with no meaning, such as `'id'`. It now names the error type.
+
 ## 0.2.0
 
 A full audit. Please upgrade: 0.1.0 could give a wrong exit code or miss a broken file.

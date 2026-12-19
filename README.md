@@ -61,7 +61,7 @@ evalstop run --data cases.jsonl --a "python old.py" --b "python new.py" --worker
 **In GitHub Actions**, to block a pull request that makes your AI worse:
 
 ```yaml
-- uses: Aditya13956/evalstop@v0.2.0
+- uses: Aditya13956/evalstop@v0.2.1
   with:
     data: evals/cases.jsonl
     a: python evals/current.py
