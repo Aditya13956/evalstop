@@ -6,6 +6,8 @@ inputs:
   b: { description: "Command that scores the new version", required: true }
   goal: { description: "compare, improve or no-regression", default: "no-regression" }
   margin: { description: "Smallest difference you care about", default: "0.05" }
+  undecided: { description: "fail or pass when there is not enough evidence", default: "fail" }
+  retries: { description: "Extra tries when a command fails", default: "0" }
   workers: { description: "Examples scored at the same time", default: "4" }
 runs:
   using: composite
@@ -18,7 +20,10 @@ runs:
         GOAL: ${{ inputs.goal }}
         MARGIN: ${{ inputs.margin }}
         WORKERS: ${{ inputs.workers }}
+        UNDECIDED: ${{ inputs.undecided }}
+        RETRIES: ${{ inputs.retries }}
       run: |
         set -o pipefail
         PYTHONPATH="$GITHUB_ACTION_PATH/src" python3 -m evalstop run --data "$DATA" --a "$A" --b "$B" \
-          --goal "$GOAL" --margin "$MARGIN" --workers "$WORKERS" --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
+          --goal "$GOAL" --margin "$MARGIN" --workers "$WORKERS" \
+          --undecided "$UNDECIDED" --retries "$RETRIES" --format markdown | tee -a "$GITHUB_STEP_SUMMARY"

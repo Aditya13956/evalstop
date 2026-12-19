@@ -61,7 +61,7 @@ evalstop run --data cases.jsonl --a "python old.py" --b "python new.py" --worker
 **In GitHub Actions**, to block a pull request that makes your AI worse:
 
 ```yaml
-- uses: Aditya13956/evalstop@v0.1.0
+- uses: Aditya13956/evalstop@v0.2.0
   with:
     data: evals/cases.jsonl
     a: python evals/current.py
@@ -76,12 +76,14 @@ evalstop run --data cases.jsonl --a "python old.py" --b "python new.py" --worker
 |---|---|---|
 | `BETTER` | B beats A | 0 |
 | `SAME` | The difference is smaller than your margin | 0 |
-| `SAFE` | B is not worse than your margin (`--goal no-regression`) | 0 |
-| `WORSE` | B loses to A | 1 |
+| `SAFE` | B is not worse than A by more than your margin (`--goal no-regression`) | 0 |
+| `WORSE` | B loses to A. With `--goal no-regression`: by more than your margin | 1 |
 | `NO_GAIN` | B does not beat A by your margin (`--goal improve`) | 1 |
-| `UNDECIDED` | Not enough evidence | 3 |
+| `UNDECIDED` | Not enough evidence | 3, or 0 with `--undecided pass` |
 
 Errors exit with 2.
+
+**Have enough examples.** Even two identical versions need 131 examples to be cleared with a 5-point margin, or 64 with a 10-point margin. With fewer, expect `UNDECIDED`, which fails a build unless you pass `--undecided pass`.
 
 ## Results on real agents
 
@@ -104,6 +106,10 @@ If you only need to know what *this exact dataset* would say, add `--whole-datas
 
 Reproduce everything: [`benchmarks/benchmark.py`](benchmarks/benchmark.py), output in [`results.json`](benchmarks/results.json).
 
+## Can you trust the 95%?
+
+We tried to break it. `benchmarks/stress.py` runs 2,000 trials on each of nine cases placed where mistakes are most likely, such as equal versions, or a loss of exactly the margin. The promise is at most 5% wrong. The worst case was 1.55%. Output: [`stress.json`](benchmarks/stress.json).
+
 ## How it works
 
 Think of a bet against the claim "B is no better than A". If the claim is true, no strategy can be expected to profit, so the chance of *ever* multiplying your money by 40 is at most 1 in 40 (Ville's inequality). When that happens, the claim is rejected. Because the limit covers the whole run, you can look after every example. We place that bet in both directions, which gives 95% confidence.
@@ -114,6 +120,10 @@ The code is short: [`core.py`](src/evalstop/core.py).
 
 - Scores must be between 0 and 1, and both versions must run on the same examples.
 - Examples should be independent. Ten rewrites of one question are not ten examples.
+- The observed difference tends to look too big when a run stops early. In a simulation with a true gap of 10 points, winners showed 13.4 on average. Quote the interval, not the single number.
+- Do not rerun with new seeds until you like the verdict. That breaks the 95% promise.
+- `Gate` expects examples in random order. `compare` and the commands shuffle for you.
+- A and B run at the same time, so they must not change shared state.
 - It trusts your scorer. A biased LLM judge gives a confident wrong answer.
 - Comparing many versions against one baseline needs a smaller `--alpha` (divide it by the number of versions).
 - With `--workers N`, a batch that has started is finished and counted.

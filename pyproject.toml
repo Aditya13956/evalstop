@@ -1,14 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "evalstop"
-version = "0.1.0"
+version = "0.2.0"
 description = "Stop paying for AI evals once the answer is clear."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "Aditya Lal" }]
 keywords = ["llm", "evals", "agents", "ab-testing", "sequential-testing", "ci"]
 dependencies = []

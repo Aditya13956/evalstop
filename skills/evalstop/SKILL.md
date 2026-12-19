@@ -11,3 +11,4 @@ description: Use when comparing two prompts, models, agents or RAG pipelines on 
    New run: `evalstop run --data cases.jsonl --a "<current>" --b "<new>"`.
 4. Report the verdict, the interval and the number of examples used. Never report only the observed difference.
 5. `UNDECIDED` means "we do not know yet". Do not call it a tie, and do not rerun with new seeds or margins until it passes.
+6. Exit code 2 is an error, not a verdict. Fix the cause and rerun.

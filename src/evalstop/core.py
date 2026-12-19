@@ -8,6 +8,7 @@ look after every single example and stop whenever we like.
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import asdict, dataclass
 from typing import List, Optional
 
@@ -35,7 +36,7 @@ class _Bettor:
             m = (self.size * self.m - self.total) / (self.size - self.seen)
         self.seen += 1
         self.total += x
-        if self.size is not None and self.total > self.size * self.m + 1e-9:
+        if self.size is not None and self.total > self.size * (self.m + 1e-9):
             self.best = math.inf  # already above m, whatever the unseen examples are
         if m <= 1e-12 or self.best == math.inf:
             return
@@ -69,6 +70,27 @@ class Result:
         return {**asdict(self), "passed": self.passed}
 
 
+def _number(score) -> float:
+    try:
+        return float(score)
+    except (TypeError, ValueError, OverflowError):
+        kind = type(score).__name__
+        if hasattr(score, "close") and hasattr(score, "send"):
+            score.close()
+            raise TypeError("the scorer is async; pass a normal function, for example "
+                            "lambda x: asyncio.run(score(x))") from None
+        raise TypeError(f"a score must be a number from 0 to 1, got {kind}") from None
+
+
+def examples_needed(margin: float = 0.05, alpha: float = 0.05, limit: int = 100_000) -> Optional[int]:
+    """Examples needed to clear two versions that behave identically. The best case for SAME and SAFE."""
+    gate = Gate(margin, alpha, "no-regression")
+    for n in range(1, limit + 1):
+        if gate.add(1, 1) != UNDECIDED:
+            return n
+    return None
+
+
 class Gate:
     """Feed paired scores one at a time; it tells you when you can stop.
 
@@ -76,7 +98,8 @@ class Gate:
     alpha  : chance of a wrong interval at ANY point in the run (0.05 = 95% confidence)
     goal   : "compare"       stop on BETTER, WORSE or SAME (within the margin)
              "improve"       stop on BETTER, WORSE or NO_GAIN (gain above the margin ruled out)
-             "no-regression" stop on SAFE (not worse than the margin) or WORSE
+             "no-regression" stop on SAFE (not worse than the margin), BETTER, or
+                             WORSE (worse by more than the margin)
     size   : None to generalise to future examples (default), or the dataset size to
              predict only what this exact dataset would say if you ran all of it
     """
@@ -91,20 +114,20 @@ class Gate:
             raise ValueError("alpha must be between 0 and 1")
         if goal not in self.GOALS:
             raise ValueError(f"goal must be one of {self.GOALS}")
-        if size is not None and size < 1:
-            raise ValueError("size must be at least 1")
+        if size is not None and (not isinstance(size, int) or size < 1):
+            raise ValueError("size must be a whole number of at least 1")
         self.margin, self.alpha, self.goal, self.size = margin, alpha, goal, size
         self._bar = math.log(2 / alpha)  # alpha is split between the two directions
         self._xs: List[float] = []
         self._sum_a = self._sum_b = 0.0
         at = lambda d: (1 + d) / 2  # a difference in [-1, 1] mapped onto [0, 1]
         self._above = {d: _Bettor(at(d), size) for d in (-margin, 0.0)}
-        self._below = {d: _Bettor(1 - at(d), size) for d in (0.0, margin)}
+        self._below = {d: _Bettor(1 - at(d), size) for d in (-margin, 0.0, margin)}
         self.verdict = UNDECIDED
 
     def add(self, a: float, b: float) -> str:
         """Add the scores of A and B on the SAME example. Scores must be in [0, 1]."""
-        a, b = float(a), float(b)
+        a, b = _number(a), _number(b)
         if not (0 <= a <= 1 and 0 <= b <= 1):  # also rejects NaN
             raise ValueError(f"scores must be between 0 and 1, got {a} and {b}")
         if self.size is not None and len(self._xs) >= self.size:
@@ -129,7 +152,8 @@ class Gate:
         won = lambda bettor: bettor.best >= self._bar
         if won(self._above[0.0]):
             return BETTER
-        if won(self._below[0.0]):
+        # A loss you said you can accept must not block a release.
+        if won(self._below[-self.margin if self.goal == "no-regression" else 0.0]):
             return WORSE
         not_worse, not_better = won(self._above[-self.margin]), won(self._below[self.margin])
         if self.goal == "no-regression" and not_worse:
@@ -166,6 +190,9 @@ class Gate:
         else:
             low = 2 * self._bound(self._xs) - 1
             high = 1 - 2 * self._bound([1 - x for x in self._xs])
+        if low > high + 1e-3:
+            warnings.warn("The evidence contradicts itself. The examples are probably sorted or related; "
+                          "shuffle them before adding them.", RuntimeWarning, stacklevel=2)
         return Result(self.verdict, difference, low, high, n,
                       self._sum_a / n, self._sum_b / n, self.margin, 1 - self.alpha,
                       self.goal, "future examples" if self.size is None else "this dataset")

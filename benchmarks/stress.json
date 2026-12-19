@@ -1,0 +1,15 @@
+{
+  "runs_per_case": 2000,
+  "limit": 0.05,
+  "wrong": {
+    "equal, rare differences": 0.002,
+    "equal, frequent differences": 0.0155,
+    "equal, graded scores": 0.0075,
+    "exactly 5 points better": 0.002,
+    "exactly 5 points worse": 0.0025,
+    "exactly 5 points worse, no-regression": 0.0075,
+    "5 points worse, graded, no-regression": 0.004,
+    "exactly 5 points better, improve": 0.0055,
+    "whole dataset, hardest cases": 0.0065
+  }
+}

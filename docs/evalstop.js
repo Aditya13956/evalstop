@@ -11,7 +11,7 @@
       if (this.size) m = (this.size * this.m - this.total) / (this.size - this.seen);
       this.seen++;
       this.total += x;
-      if (this.size && this.total > this.size * this.m + 1e-9) this.best = Infinity;
+      if (this.size && this.total > this.size * (this.m + 1e-9)) this.best = Infinity;
       if (m <= 1e-12 || this.best === Infinity) return;
       const gain = x / m - 1;
       let top = -Infinity;
@@ -31,7 +31,7 @@
       const at = (d) => (1 + d) / 2;
       this.notWorse = new Bettor(at(-margin), size);
       this.better = new Bettor(at(0), size);
-      this.worse = new Bettor(1 - at(0), size);
+      this.worse = new Bettor(1 - at(goal === "no-regression" ? -margin : 0), size);
       this.notBetter = new Bettor(1 - at(margin), size);
     }
     add(a, b) {
@@ -89,12 +89,13 @@
   }
   function parse(text, name) {
     const scores = new Map();
-    text.split(/\r?\n/).forEach((line, i) => {
+    text.replace(/^\uFEFF/, "").split(/\r?\n/).forEach((line, i) => {
       if (!line.trim()) return;
       let row;
       try { row = JSON.parse(line); } catch { throw new Error(`${name}, line ${i + 1}: not valid JSON`); }
-      if (!row || row.id === undefined || !["number", "boolean"].includes(typeof row.score)) throw new Error(`${name}, line ${i + 1}: needs "id" and a numeric "score"`);
+      if (!row || !["string", "number"].includes(typeof row.id) || !["number", "boolean"].includes(typeof row.score)) throw new Error(`${name}, line ${i + 1}: needs "id" and a numeric "score"`);
       if (scores.has(String(row.id))) throw new Error(`${name}, line ${i + 1}: duplicate id ${row.id}`);
+      if (!(Number(row.score) >= 0 && Number(row.score) <= 1)) throw new Error(`${name}, line ${i + 1}: score must be from 0 to 1`);
       scores.set(String(row.id), Number(row.score));
     });
     if (!scores.size) throw new Error(`${name} is empty`);
